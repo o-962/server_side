@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Server Side Programming Study</title>
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('ssp-theme'); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#ffffff;--surface:#f6f7f9;--surface-2:#eef0f4;--ink:#1f2933;--mute:#66707d;--line:#e3e6eb;
+--acc:#3b5b92;--acc-soft:#e8eef8;--acc-ink:#ffffff;
+--ok:#2f7d5b;--ok-soft:#e9f5ef;--bad:#b4473c;--bad-soft:#fbeeec;
+--note:#fdf8e7;--note-line:#e8d48a;--trap:#fbf1ea;--trap-line:#e3b48f;--ex-line:#cbd8ee;--ok-line:#a9d3bf;--bad-line:#e6b9b3;--hover-line:#b7c4da;--top-bg:rgba(255,255,255,.94);--shadow:rgba(31,41,51,.06);
+--code-bg:#f7f8fb;--c-kw:#3b4fb8;--c-str:#a3501c;--c-com:#7a8590;--c-num:#0f7b6c;--c-tag:#9b2c6b;--c-attr:#6a4bb0;--c-raz:#b02e2e}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#14171c;--surface:#1b1f26;--surface-2:#262b34;--ink:#e4e7ec;--mute:#9aa3b0;--line:#2c323c;
+--acc:#8fb0e6;--acc-soft:#1f2a3d;--acc-ink:#0f1520;
+--ok:#6cc49a;--ok-soft:#16281f;--bad:#e8897e;--bad-soft:#2e1a19;
+--note:#262214;--note-line:#5c5023;--trap:#2a1f17;--trap-line:#6b4a2e;--ex-line:#34476a;--ok-line:#2f6048;--bad-line:#6e3832;--hover-line:#4a5a75;--top-bg:rgba(20,23,28,.94);--shadow:rgba(0,0,0,.35);
+--code-bg:#181c22;--c-kw:#8fb0ff;--c-str:#e3a57a;--c-com:#7d8794;--c-num:#6cc4b4;--c-tag:#e88bc0;--c-attr:#b9a3f0;--c-raz:#f08a8a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}
+h1,h2,h3,h4,h5{line-height:1.25;letter-spacing:-.015em;margin:0 0 .6em;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(28px,3.4vw,38px)}h2{font-size:clamp(23px,2.6vw,29px)}h3{font-size:19px}h4{font-size:17px;margin-top:2em}
+p{margin:0 0 1em}
+.wrap{max-width:1440px;margin-inline:auto;padding-inline:clamp(16px,3.5vw,48px)}
+.muted{color:var(--mute)}.small{font-size:14px}
+.lead{font-size:18px;color:var(--mute);max-width:760px}
+.eyebrow{display:block;font-size:13px;font-weight:600;color:var(--acc);margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 18px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);font:inherit;font-size:15px;font-weight:500;cursor:pointer;text-decoration:none;text-align:left}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--bg);color:var(--acc);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--acc);background:var(--acc-soft)}
+.btn.ghost.on{background:var(--acc-soft);border-color:var(--acc)}
+.btn.small{min-height:34px;padding:5px 13px;font-size:14px}
+:is(.btn,.sec,a,textarea):focus-visible{outline:3px solid #9db4dc;outline-offset:2px}
+
+.top{position:sticky;top:0;z-index:10;background:var(--top-bg);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:32px;min-height:64px}
+.brand{font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+.nav a{flex:none;padding:8px 14px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:15px;white-space:nowrap}
+.nav a:hover{color:var(--ink);background:var(--surface)}
+.nav a.on{color:var(--acc);background:var(--acc-soft);font-weight:500}
+.theme-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;margin-left:auto}
+
+/* home */
+.home{padding-block:56px 72px}
+.intro{margin-bottom:40px}
+.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:40px}
+.ch-card{display:grid;gap:10px;align-content:start;padding:28px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.ch-card:hover{border-color:var(--hover-line);box-shadow:0 6px 24px var(--shadow)}
+.ch-title{font-size:20px;font-weight:600;line-height:1.3}
+.progress{display:block;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+.progress span{display:block;height:100%;background:var(--ok);border-radius:3px}
+.panel{padding:28px;border-radius:16px;background:var(--surface)}
+.panel ol{margin:0;padding-left:1.3em}.panel li{margin-bottom:.4em}
+
+/* chapter */
+.chapter{padding-block:40px 72px}
+.ch-head{margin-bottom:36px;max-width:900px}
+.ch-head .progress{max-width:420px;margin:14px 0 10px}
+.ch-grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:56px;align-items:start}
+.ch-grid aside{position:sticky;top:88px;max-height:calc(100vh - 104px);overflow:auto;padding-right:6px}
+.sections ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.sec{display:flex;align-items:flex-start;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;font:inherit;font-size:14.5px;line-height:1.4;color:var(--ink);text-align:left;cursor:pointer;text-decoration:none}
+.sec:hover{background:var(--surface)}
+.sec.cur{background:var(--acc-soft);color:var(--acc);font-weight:500}
+.tick{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--surface-2);color:var(--mute)}
+.tick.done{background:var(--ok);color:var(--bg)}
+.sec-t{flex:1}
+.sec-x{flex:none;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--surface-2);color:var(--mute)}
+.lesson h2{margin-bottom:6px}
+.src{font-size:14px;color:var(--mute);margin-bottom:28px}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
+.pager .btn{max-width:48%}
+.part-title{margin-top:52px;padding-bottom:12px;margin-bottom:20px;border-bottom:2px solid var(--line);font-size:21px;display:flex;align-items:center;gap:10px}
+.part-title .badge{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--acc-soft);color:var(--acc)}
+
+.body{font-size:16.5px}
+.body ul,.body ol{padding-left:1.4em;margin:0 0 1.2em}
+.body li{margin-bottom:.4em}
+:not(pre)>code{font-family:"JetBrains Mono",Consolas,monospace;background:var(--surface-2);padding:1px 6px;border-radius:5px;font-size:.86em}
+.note,.ex,.trap{margin:22px 0;padding:16px 20px;border-radius:12px}
+.note{background:var(--note);border:1px solid var(--note-line)}
+.ex{background:var(--acc-soft);border:1px solid var(--ex-line)}
+.trap{background:var(--trap);border:1px solid var(--trap-line)}
+:is(.note,.ex,.trap) > :last-child{margin-bottom:0}
+:is(.note,.ex,.trap) ul{margin:.4em 0 0}
+.tbl{overflow-x:auto;margin:18px 0}
+.tbl table{border-collapse:collapse;width:100%;font-size:15px}
+.tbl th,.tbl td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.tbl th{font-weight:600;background:var(--surface)}
+.syn td:first-child{width:46%}
+.syn td:first-child code{display:block;white-space:pre-wrap;background:none;padding:0;font-size:13.5px;color:var(--ink)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0;padding:20px;border-radius:14px;background:var(--surface)}
+.bx{padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-weight:500;line-height:1.35;font-size:15px}
+.bx small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.bx.hi{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.bx.hi small{color:var(--acc-ink);opacity:.85}
+.ar{color:var(--mute);font-size:20px}
+
+/* code */
+.code{margin:16px 0 22px;border:1px solid var(--line);border-radius:12px;background:var(--code-bg);overflow:hidden}
+.code-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line);font:600 12.5px/1.4 "JetBrains Mono",Consolas,monospace;color:var(--mute)}
+.code-h button{border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:7px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font:13.8px/1.6 "JetBrains Mono",Consolas,monospace;tab-size:4}
+.code .ln{display:block;min-height:1.6em}
+.code .ln.miss{background:var(--bad-soft);box-shadow:inset 3px 0 var(--bad)}
+.code .ln.hit{background:var(--ok-soft);box-shadow:inset 3px 0 var(--ok)}
+.t-kw{color:var(--c-kw);font-weight:600}.t-str{color:var(--c-str)}.t-com{color:var(--c-com);font-style:italic}.t-num{color:var(--c-num)}.t-tag{color:var(--c-tag)}.t-attr{color:var(--c-attr)}.t-raz{color:var(--c-raz);font-weight:600}
+
+/* write-the-code */
+.wq{margin:0 0 22px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.wq.solved{border-color:var(--ok-line);background:var(--ok-soft)}
+.wq-q{display:flex;gap:12px;margin-bottom:12px;font-weight:500;line-height:1.55}
+.wq-n{flex:none;font-size:12px;font-weight:700;padding:3px 9px;height:max-content;border-radius:999px;background:var(--acc-soft);color:var(--acc)}
+.wq.solved .wq-n{background:var(--ok);color:var(--bg)}
+.wq-hint{font-size:14px;color:var(--mute);font-weight:400;display:block;margin-top:4px}
+.wq textarea{width:100%;min-height:170px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--code-bg);color:var(--ink);font:13.8px/1.6 "JetBrains Mono",Consolas,monospace;resize:vertical;tab-size:4}
+.wq textarea:focus{outline:none;border-color:var(--acc)}
+.wq .row{margin-top:10px}
+.wq-res{margin-top:12px;font-size:15px}
+.wq-res:empty{display:none}
+.res{padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.res.ok{border-color:var(--ok-line);background:var(--ok-soft);color:var(--ok);font-weight:600}
+.res.bad{border-color:var(--bad-line);background:var(--bad-soft)}
+.res code{white-space:pre-wrap}
+.legend{font-size:13px;color:var(--mute);margin:8px 0 0}
+
+/* drill */
+.drill{padding-block:40px 72px;max-width:1100px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}
+
+@media (max-width:900px){
+  .chapters{grid-template-columns:1fr}
+  .ch-grid{grid-template-columns:1fr;gap:24px}
+  .ch-grid aside{position:static;max-height:none}
+  .top-in{gap:12px}
+}
+/* highlights, notes, board */
+mark.hl,span.hl{border-radius:3px;padding:1px 0;color:inherit;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hl-yellow{background:#fff1a6}.hl-green{background:#c9f0d6}.hl-pink{background:#ffd3e2}.hl-blue{background:#cfe1ff}
+:root[data-theme=dark] .hl-yellow{background:#5c4f12}:root[data-theme=dark] .hl-green{background:#1d4a33}
+:root[data-theme=dark] .hl-pink{background:#5a2238}:root[data-theme=dark] .hl-blue{background:#22385f}
+mark.hl.has-note{border-bottom:2px dotted var(--ink)}
+span.hl{cursor:default}
+.lesson-tools{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:-8px 0 24px;padding:10px 14px;border-radius:12px;background:var(--surface)}
+.lesson-tools .tip::before{content:"✎ ";}
+.hl-toolbar{position:fixed;z-index:40;width:300px;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 10px 30px var(--shadow)}
+.hl-label{font-size:13px;color:var(--mute);margin-right:2px}
+.swatch{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;flex:none}
+.swatch.on{outline:3px solid var(--acc);outline-offset:1px}
+.sw-yellow{background:#ffe066}.sw-green{background:#7ad69b}.sw-pink{background:#ff9ec0}.sw-blue{background:#8cb6ff}
+.hl-sep{width:1px;height:24px;background:var(--line);margin:0 2px}
+.hl-text-btn{border:0;background:none;color:var(--acc);font:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:6px 4px;white-space:nowrap}
+.danger-text{color:var(--bad)!important}
+.note-dialog{width:100%;max-width:560px;margin-top:6vh;padding:24px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.note-quote{margin:0 0 14px;font-size:15px;max-height:120px;overflow:auto}
+.row.end{justify-content:flex-end}
+.my-notes{margin-top:40px;padding:22px;border-radius:14px;background:var(--note);border:1px solid var(--note-line)}
+.my-notes-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.my-notes textarea{margin:6px 0 0;background:var(--bg)}
+.hl-list{margin-top:14px}
+.hl-list li{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
+.hl-list li span.hl{justify-self:start}
+.hl-note{font-size:14px;color:var(--mute);padding-left:12px;border-left:3px solid var(--line)}
+.note-card{margin-bottom:18px}
+.note-card h3{margin-bottom:10px}
+.note-text{white-space:pre-wrap;padding:12px 14px;border-radius:10px;background:var(--bg)}
+.notes-actions{margin:0 0 28px}
+.board-overlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--surface)}
+.board-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.board-title{display:grid;line-height:1.25;margin-right:auto;min-width:120px}
+.board-title span{font-size:13px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-group{display:flex;align-items:center;gap:6px;padding:4px;border-radius:12px;background:var(--surface)}
+.tool-btn{min-height:40px;padding:6px 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.tool-btn.on{background:var(--bg);box-shadow:0 1px 4px var(--shadow);font-weight:600;color:var(--acc)}
+.tool-btn:disabled{opacity:.4;cursor:default}
+.ink-dot{width:32px;height:32px;border-radius:50%;border:3px solid var(--bg);cursor:pointer;padding:0}
+.ink-dot.on{outline:3px solid var(--acc)}
+.size-btn{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:9px;background:none;cursor:pointer}
+.size-btn span{display:block;border-radius:50%;background:var(--ink)}
+.size-btn.on{background:var(--bg);box-shadow:0 1px 4px var(--shadow)}
+.board-wrap{flex:1;min-height:0;display:grid;place-items:center;padding:16px}
+.board-canvas{background-color:var(--bg);background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:24px 24px;border-radius:12px;box-shadow:0 4px 20px var(--shadow);touch-action:none;cursor:crosshair}
+.board-canvas.tool-eraser{cursor:cell}
+.board-foot{text-align:center;margin:0 0 10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;max-width:min(92vw,560px);padding:12px 16px;border-radius:12px;background:var(--bad-soft);border:1px solid var(--bad-line);color:var(--ink)}
+@media (max-width:640px){
+.hl-toolbar{width:auto;left:8px!important;right:8px;top:auto!important;bottom:12px;justify-content:center}
+.lesson-tools{margin-top:0}
+.lesson-tools .row{width:100%}.lesson-tools .row .btn{flex:1}
+.board-bar{gap:8px;padding:8px}
+.board-title{display:none}
+.board-group{gap:2px}
+.tool-btn{padding:6px 8px}
+.board-close{margin-left:auto}
+.board-wrap{padding:8px}
+}
+/* edit mode: highlights painted with the CSS Custom Highlight API, ink layer, note pins */
+::highlight(mk-yellow){background-color:#fff1a6;color:inherit}
+::highlight(mk-green){background-color:#c9f0d6;color:inherit}
+::highlight(mk-pink){background-color:#ffd3e2;color:inherit}
+::highlight(mk-blue){background-color:#cfe1ff;color:inherit}
+:root[data-theme=dark] ::highlight(mk-yellow){background-color:#6b5a14}
+:root[data-theme=dark] ::highlight(mk-green){background-color:#1d4a33}
+:root[data-theme=dark] ::highlight(mk-pink){background-color:#5a2238}
+:root[data-theme=dark] ::highlight(mk-blue){background-color:#22385f}
+.edit-fab{position:fixed;right:22px;bottom:22px;z-index:44;width:58px;height:58px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--acc-ink);cursor:pointer;box-shadow:0 8px 24px var(--shadow),0 2px 6px rgba(0,0,0,.18);transition:transform .15s}
+.edit-fab:hover{transform:scale(1.07)}
+.edit-fab:focus-visible{outline:3px solid #9db4dc;outline-offset:3px}
+body.editing{padding-bottom:150px}
+body.editing #page-root,body.editing #page-root *{-webkit-user-select:text;user-select:text}
+body.editing #page-root button,body.editing #page-root a,body.editing #page-root label{cursor:text}
+.ink-layer{position:absolute;z-index:20;pointer-events:none;overflow:visible}
+.ink-layer.drawing{pointer-events:auto;touch-action:none;cursor:crosshair}
+.ink-layer.tool-eraser{cursor:cell}
+:root:not([data-theme=dark]) .ink-layer path[opacity="0.35"]{mix-blend-mode:multiply}
+.note-pin{position:absolute;z-index:30;width:24px;height:24px;margin:-14px 0 0 -6px;display:grid;place-items:center;border:2px solid var(--bg);border-radius:50% 50% 50% 4px;background:#f2b705;color:#3a2c00;cursor:pointer;box-shadow:0 2px 6px var(--shadow);padding:0}
+.note-pin.pin-hl{margin-left:2px}
+.note-pin:hover{transform:scale(1.12)}
+.edit-toolbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:45;width:max-content;max-width:calc(100vw - 20px);padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);box-shadow:0 12px 40px var(--shadow)}
+.edit-hint{margin:0 4px 8px;font-size:13px;color:var(--mute)}
+.edit-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.edit-group{display:flex;align-items:center;gap:4px;padding:4px;border-radius:12px;background:var(--surface)}
+.edit-toolbar .ink-dot[data-c=yellow]:not([style*=background]){background:#ffe066}
+.edit-toolbar .ink-dot[data-c=green]:not([style*=background]){background:#7ad69b}
+.edit-toolbar .ink-dot[data-c=pink]:not([style*=background]){background:#ff9ec0}
+.edit-toolbar .ink-dot[data-c=blue]:not([style*=background]){background:#8cb6ff}
+.note-dialog-actions{justify-content:space-between;margin-top:6px}
+@media (max-width:640px){
+.edit-toolbar{left:8px;right:8px;transform:none;width:auto;bottom:8px;padding:8px}
+.edit-hint{font-size:12px}
+.edit-row{gap:6px}
+.edit-group .tool-btn{padding:6px 8px;font-size:13px}
+.edit-row > .btn{margin-left:auto}
+body.editing{padding-bottom:200px}
+}
+@media (min-width:901px) and (max-width:1200px){.chapters{grid-template-columns:repeat(2,minmax(0,1fr))}.ch-grid{grid-template-columns:230px minmax(0,1fr);gap:40px}}
+[hidden]{display:none!important}
+.search-backdrop{position:fixed;inset:0;z-index:55;display:flex;justify-content:center;align-items:flex-start;padding:16px;background:rgba(0,0,0,.35)}
+.note-dialog textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+.note-dialog .row{display:flex;gap:8px;align-items:center}
+.note-quote{border-left:3px solid var(--line);padding-left:12px;color:var(--mute);white-space:pre-wrap}
+.toast a{color:var(--acc);font-weight:600;margin-left:6px}
+.toast{background:var(--bg);border-color:var(--line);box-shadow:0 10px 30px var(--shadow)}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--surface);margin:8px 0 22px}
+.tab{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:8px 16px;border-radius:9px;cursor:pointer}
+.tab.on{background:var(--bg);color:var(--acc);font-weight:600;box-shadow:0 1px 4px var(--shadow)}
+.edit-btn{border:1px solid var(--line);background:var(--bg);color:var(--acc);border-radius:10px;padding:6px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.edit-btn.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.nav .count{display:inline-block;min-width:18px;margin-left:5px;padding:0 5px;border-radius:9px;background:var(--acc);color:var(--acc-ink);font-size:12px;line-height:18px;text-align:center}
+.code-h .code-btns{display:flex;gap:6px}
+.code-h button.rev-on,.lesson-rev.on{color:var(--good,#1f8a5a);border-color:currentColor}
+.lesson-rev{margin:2px 0 14px}
+.rev-group{margin:0 0 30px}
+.rev-group h3{margin:0 0 10px}
+.rev-item{padding:16px 18px;margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.rev-item.done{opacity:.55}
+.rev-kind{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.rev-quote{margin:0;padding:10px 14px;border-left:4px solid var(--acc);background:var(--surface);border-radius:0 10px 10px 0;white-space:pre-wrap}
+.rev-actions{display:flex;gap:8px;margin-top:12px}
+.rev-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px}
+.rev-tools .muted{margin-right:auto}
+.rev-details summary{cursor:pointer;color:var(--acc);font-weight:600;margin:10px 0}
+.rev-page [data-rev]{display:none}
+.hl-toolbar{width:auto;max-width:calc(100vw - 16px);flex-wrap:wrap}
+.rev-btn{font-weight:700!important}
+body.editing .toast{bottom:auto;top:76px}
+body.side-hidden .ch-grid{grid-template-columns:minmax(0,1fr)}
+body.side-hidden .ch-grid aside{display:none}
+.side-btn{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:9px;padding:5px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.side-btn:hover{color:var(--acc);border-color:var(--acc)}
+/* backup */
+.backup{margin-top:28px}
+.backup h3{margin-bottom:6px}
+.bk-sum{margin:0 0 14px;padding-left:1.2em}
+/* mobile */
+@media (max-width:900px){
+  .ch-grid aside{position:static;max-height:300px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:12px}
+}
+@media (max-width:640px){
+  html{scroll-padding-top:110px}
+  .top-in{flex-wrap:wrap;gap:4px 10px;min-height:0;padding-block:8px 6px}
+  .nav{order:3;flex:1 0 100%;margin-inline:-6px;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{padding:6px 10px;font-size:14px}
+  #editBtn{display:none}
+  .home{padding-block:28px 48px}
+  .chapter,.drill{padding-block:24px 48px}
+  .intro{margin-bottom:24px}
+  .panel,.ch-card{padding:18px}
+  .lead{font-size:16px}
+  .body{font-size:16px}
+  .ch-head{margin-bottom:20px}
+  .note,.ex,.trap{padding:12px 14px}
+  .flow{padding:14px}
+  .tbl table{font-size:14px}
+  .tbl th,.tbl td{padding:8px 10px}
+  .code pre{padding:12px;font-size:12.8px}
+  .code-h button{padding:5px 12px}
+  .wq{padding:14px}
+  .wq-q{flex-direction:column;gap:6px}
+  .wq textarea,.note-dialog textarea{font-size:16px}
+  .wq .row .btn{flex:1}
+  .part-title{margin-top:36px;font-size:19px}
+  .pager{flex-direction:column}
+  .pager .btn{max-width:none;width:100%}
+  .note-dialog{padding:16px;margin-top:2vh}
+  .note-dialog-actions,.note-dialog-actions .row{flex-wrap:wrap}
+  .tabs{display:flex;overflow-x:auto;max-width:100%}
+  .tab{flex:none;padding:8px 12px;font-size:14px}
+  .rev-item{padding:12px}
+  .rev-tools .muted{flex-basis:100%}
+  .rev-actions{flex-wrap:wrap}
+  .backup .row .btn{flex:1}
+  .edit-fab{right:14px;bottom:14px;width:52px;height:52px}
+  .toast{bottom:80px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="#/">Server Side</a>
+  <nav class="nav" id="nav"></nav>
+  <button class="edit-btn" id="editBtn" type="button" title="Highlight, draw, take notes">✎ Edit</button>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme">◐</button>
+</div></header>
+<main id="app" class="wrap"></main>
+
+<script>
+/* Helpers used by the data files.
+   K`...` = a code block. F('file')`...` = a code block with a file label.
+   String.raw keeps backslashes such as "\n" exactly as written. */
+window.COURSE = { chapters: [] };
+window.F = function (file) {
+  return function (s) {
+    var v = Array.prototype.slice.call(arguments, 1);
+    var code = String.raw.apply(null, [s].concat(v)).replace(/^\n+/, '').replace(/\s+$/, '');
+    var lines = code.split('\n');
+    var ind = Math.min.apply(null, lines.filter(function (l) { return l.trim(); }).map(function (l) { return l.match(/^ */)[0].length; }));
+    if (ind > 0 && isFinite(ind)) code = lines.map(function (l) { return l.slice(ind); }).join('\n');
+    return { code: code, file: file || '' };
+  };
+};
+window.K = window.F('');
+</script>
+<script src="data/ch2.js"></script>
+<script src="data/ch3.js"></script>
+<script src="data/ch4.js"></script>
+<script src="data/ch5.js"></script>
+<script src="edit.js"></script>
+<script>
+(function () {
+  var C = window.COURSE.chapters;
+  var app = document.getElementById('app');
+  var LS = 'ssp-v1-';
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function get(k, d) { try { var v = localStorage.getItem(LS + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) {} }
+
+  /* ---------- syntax highlight (C#, Razor, HTML, SQL, JSON) ---------- */
+  var KW = ('public private protected static readonly class namespace using return new if else switch case break default foreach for while in var int string bool double decimal void true false null override object char this get set async await typeof nameof is out long float ' +
+            'CREATE TABLE DATABASE PROCEDURE PRIMARY KEY IDENTITY FOREIGN REFERENCES INT NVARCHAR VARCHAR DECIMAL NOT NULL SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE ALTER DROP TRUNCATE ADD ORDER BY ASC DESC INNER JOIN ON AS BEGIN END EXEC EXECUTE DECLARE OUTPUT IF ELSE PRINT LIKE AND OR GO USE COUNT SUM AVG MAX MIN IS FUNCTION').split(' ');
+  var KWS = {}; KW.forEach(function (k) { KWS[k] = 1; });
+  var RX = /(\/\/[^\n]*|<!--[\s\S]*?-->)|("(?:\\.|[^"\\\n])*"|'[^'\n]*')|(@(?:\{|[A-Za-z_]+))|((?<![\w)\]])<\/?[A-Za-z_][\w.-]*|\/>)|([A-Za-z_][\w-]*(?==\s*["@{]))|(\b\d+(?:\.\d+)?m?\b)|([A-Za-z_]\w*)/g;
+  function hl(code) {
+    var out = '', last = 0, m;
+    RX.lastIndex = 0;
+    while ((m = RX.exec(code))) {
+      out += esc(code.slice(last, m.index));
+      var t = esc(m[0]);
+      if (m[1]) out += '<span class="t-com">' + t + '</span>';
+      else if (m[2]) out += '<span class="t-str">' + t + '</span>';
+      else if (m[3]) out += '<span class="t-raz">' + t + '</span>';
+      else if (m[4]) out += '<span class="t-tag">' + t + '</span>';
+      else if (m[5]) out += '<span class="t-attr">' + t + '</span>';
+      else if (m[6]) out += '<span class="t-num">' + t + '</span>';
+      else if (m[7] && KWS[m[0]]) out += '<span class="t-kw">' + t + '</span>';
+      else out += t;
+      last = RX.lastIndex;
+    }
+    return out + esc(code.slice(last));
+  }
+  function codeHtml(b, marks) {
+    var lines = hl(b.code).split('\n');
+    var body = lines.map(function (l, i) {
+      var c = marks ? (marks[i] === 1 ? ' hit' : marks[i] === 0 ? ' miss' : '') : '';
+      return '<span class="ln' + c + '">' + (l || ' ') + '</span>';
+    }).join('');
+    return '<div class="code"><div class="code-h"><span>' + esc(b.file || 'code') + '</span><span class="code-btns no-annot"><button type="button" data-rev title="Add this code to your Revision list">+ Revision</button><button type="button" data-copy>Copy</button></span></div><pre>' + body + '</pre></div>';
+  }
+  function bodyHtml(parts) {
+    return parts.map(function (p) { return typeof p === 'string' ? p : codeHtml(p); }).join('');
+  }
+
+  /* ---------- token compare (whitespace ignored, case sensitive) ---------- */
+  function tokens(s) {
+    var re = /"(?:\\.|[^"\\\n])*"|'[^'\n]*'|[A-Za-z_]\w*|\d+(?:\.\d+)?|\S/g, out = [], m;
+    var lineStarts = [0]; for (var i = 0; i < s.length; i++) if (s[i] === '\n') lineStarts.push(i + 1);
+    var li = 0;
+    while ((m = re.exec(s))) {
+      while (li + 1 < lineStarts.length && lineStarts[li + 1] <= m.index) li++;
+      out.push({ t: m[0], line: li });
+    }
+    return out;
+  }
+  function compare(model, user) {
+    var a = tokens(model), b = tokens(user), n = a.length, m = b.length;
+    var W = m + 1, dp = new Uint16Array((n + 1) * W);
+    for (var i = n - 1; i >= 0; i--) for (var j = m - 1; j >= 0; j--)
+      dp[i * W + j] = a[i].t === b[j].t ? dp[(i + 1) * W + j + 1] + 1 : Math.max(dp[(i + 1) * W + j], dp[i * W + j + 1]);
+    var hit = new Array(n).fill(false); i = 0; j = 0;
+    var firstMiss = -1;
+    while (i < n && j < m) {
+      if (a[i].t === b[j].t) { hit[i] = true; i++; j++; }
+      else if (dp[(i + 1) * W + j] >= dp[i * W + j + 1]) { if (firstMiss < 0) firstMiss = i; i++; }
+      else j++;
+    }
+    if (firstMiss < 0 && i < n) firstMiss = i;
+    var matched = hit.filter(Boolean).length;
+    var nLines = model.split('\n').length, marks = new Array(nLines).fill(null);
+    a.forEach(function (tk, k) { if (marks[tk.line] === null) marks[tk.line] = 1; if (!hit[k]) marks[tk.line] = 0; });
+    return { exact: matched === n && m === n, score: n ? Math.round(matched * 100 / n) : 0, extra: m - matched, marks: marks, a: a, firstMiss: firstMiss,
+             badLines: marks.filter(function (x) { return x === 0; }).length };
+  }
+
+  /* ---------- progress ---------- */
+  function solved() { return get('solved', {}); }
+  function allQs(ch) { var r = []; ch.lessons.forEach(function (l) { (l.write || []).forEach(function (q, i) { r.push(l.id + '-' + i); }); }); return r; }
+  function lessonDone(l) { var s = solved(); var w = l.write || []; return w.length && w.every(function (q, i) { return s[l.id + '-' + i]; }); }
+  function chProgress(ch) { var s = solved(), qs = allQs(ch); var d = qs.filter(function (q) { return s[q]; }).length; return { d: d, t: qs.length, p: qs.length ? Math.round(d * 100 / qs.length) : 0 }; }
+
+  /* ---------- write-the-code widget ---------- */
+  function wqHtml(q, qid, n, label) {
+    var s = solved()[qid];
+    return '<div class="wq' + (s ? ' solved' : '') + '" data-q="' + qid + '">' +
+      '<div class="wq-q"><span class="wq-n">' + (label || ('Q' + n)) + '</span><div>' + q.q + (q.hint ? '<span class="wq-hint">' + q.hint + '</span>' : '') + '</div></div>' +
+      '<textarea spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Write the code from memory here...">' + esc(get('draft-' + qid, '')) + '</textarea>' +
+      '<div class="row"><button class="btn small" type="button" data-act="check">Check my code</button>' +
+      '<button class="btn ghost small" type="button" data-act="show">Show answer</button>' +
+      '<button class="btn ghost small" type="button" data-act="clear">Clear</button></div>' +
+      '<div class="wq-res"></div><div class="wq-ans"></div></div>';
+  }
+  var QMAP = {};
+  function indexQs() { C.forEach(function (ch) { ch.lessons.forEach(function (l) { (l.write || []).forEach(function (q, i) { QMAP[l.id + '-' + i] = { q: q, l: l, ch: ch, i: i }; }); }); }); }
+
+  app.addEventListener('input', function (e) {
+    var box = e.target.closest('.wq'); if (!box || e.target.tagName !== 'TEXTAREA') return;
+    set('draft-' + box.dataset.q, e.target.value);
+  });
+  app.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'TEXTAREA' && e.key === 'Tab') {
+      e.preventDefault(); var t = e.target, s = t.selectionStart;
+      t.value = t.value.slice(0, s) + '    ' + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = s + 4;
+      t.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  app.addEventListener('click', function (e) {
+    if (e.target.closest('[data-side]')) { toggleSide(); return; }
+    var rv = e.target.closest('[data-rev]');
+    if (rv) { var cd = rv.closest('.code'); if (EDIT.addRevision({ kind: 'code', text: cd.querySelector('pre').innerText.replace(/\s+$/, ''), file: cd.querySelector('.code-h > span').textContent, key: curKey })) { rv.textContent = '✓ Added'; rv.classList.add('rev-on'); } return; }
+    var rl = e.target.closest('[data-revlesson]');
+    if (rl) { if (EDIT.addRevision({ kind: 'lesson', text: rl.dataset.revlesson, key: curKey })) { rl.textContent = '✓ Lesson is in Revision'; rl.classList.add('on'); } return; }
+    var cp = e.target.closest('[data-copy]');
+    if (cp) { var pre = cp.closest('.code').querySelector('pre'); try { navigator.clipboard.writeText(pre.innerText); cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy'; }, 1200); } catch (x) {} return; }
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var box = b.closest('.wq'), qid = box.dataset.q, item = QMAP[qid], ta = box.querySelector('textarea');
+    var res = box.querySelector('.wq-res'), ans = box.querySelector('.wq-ans');
+    var act = b.dataset.act;
+    if (act === 'clear') { ta.value = ''; set('draft-' + qid, ''); res.innerHTML = ''; ans.innerHTML = ''; return; }
+    if (act === 'show') {
+      if (ans.innerHTML) { ans.innerHTML = ''; b.textContent = 'Show answer'; return; }
+      var r = ta.value.trim() ? compare(item.q.a.code, ta.value) : null;
+      ans.innerHTML = codeHtml(item.q.a, r && r.marks) + (r ? '<p class="legend">Green lines: you wrote them correctly. Red lines: missing or different in your answer.</p>' : '');
+      b.textContent = 'Hide answer'; return;
+    }
+    if (act === 'check') {
+      if (!ta.value.trim()) { res.innerHTML = '<div class="res bad">Write the code first, then check it.</div>'; return; }
+      var c = compare(item.q.a.code, ta.value);
+      if (c.exact) {
+        var s = solved(); s[qid] = 1; set('solved', s); box.classList.add('solved');
+        res.innerHTML = '<div class="res ok">Exact match. You wrote it correctly from memory. ✓</div>';
+        refreshTicks();
+      } else {
+        var ctx = '', fm = c.firstMiss;
+        if (fm >= 0) {
+          var before = c.a.slice(Math.max(0, fm - 5), fm).map(function (x) { return x.t; }).join(' ');
+          ctx = '<br>First difference: after <code>' + esc(before || '(start)') + '</code> the answer continues with <code>' + esc(c.a[fm].t) + '</code>.';
+        } else if (c.extra > 0) ctx = '<br>Everything from the answer is there, but you wrote ' + c.extra + ' extra token(s).';
+        res.innerHTML = '<div class="res bad"><b>' + c.score + '% match.</b> ' + (c.badLines ? c.badLines + ' line(s) of the answer are missing or different.' : '') + ctx +
+          '<br><span class="small muted">Spaces and line breaks are ignored. Names, brackets, semicolons and letter case must match. Press "Show answer" to see your mistakes marked in red.</span></div>';
+      }
+      if (ans.innerHTML) ans.innerHTML = codeHtml(item.q.a, compare(item.q.a.code, ta.value).marks) + '<p class="legend">Green lines: you wrote them correctly. Red lines: missing or different in your answer.</p>';
+    }
+  });
+
+  function refreshTicks() {
+    document.querySelectorAll('[data-lid]').forEach(function (el) {
+      var l = null; C.forEach(function (ch) { ch.lessons.forEach(function (x) { if (x.id === el.dataset.lid) l = x; }); });
+      if (l && lessonDone(l)) { el.classList.add('done'); el.textContent = '✓'; }
+    });
+    var pr = document.querySelector('[data-chprog]');
+    if (pr) { var ch = C.filter(function (c) { return c.id === pr.dataset.chprog; })[0]; var p = chProgress(ch); pr.querySelector('span').style.width = p.p + '%'; var t = document.querySelector('[data-chprogt]'); if (t) t.textContent = p.d + ' of ' + p.t + ' code questions written correctly'; }
+  }
+
+  /* ---------- backup: export / import everything the site saved (all localStorage keys starting with "ssp-") ---------- */
+  var BK_APP = 'server-side-study';
+  function bkKeys() { var r = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('ssp-') === 0) r.push(k); } return r; }
+  function bkJSON(d, k) { try { return JSON.parse(d[k] || 'null'); } catch (e) { return null; } }
+  function bkSummary(d) {
+    var rev = bkJSON(d, 'ssp-revision-v1'), mk = bkJSON(d, 'ssp-marks-v1'), sv = bkJSON(d, LS + 'solved') || {};
+    var nm = 0, ni = 0;
+    if (mk && mk.pages) Object.keys(mk.pages).forEach(function (k) { nm += (mk.pages[k].marks || []).length; ni += (mk.pages[k].ink || []).length; });
+    var nd = Object.keys(d).filter(function (k) { return k.indexOf(LS + 'draft-') === 0 && d[k] !== '""'; }).length;
+    return '<ul class="bk-sum"><li>' + (rev && rev.items ? rev.items.length : 0) + ' Revision item(s)</li><li>' + nm + ' highlight(s), note(s) and text edit(s)</li><li>' + ni + ' drawing stroke(s)</li>' +
+      '<li>' + Object.keys(sv).filter(function (k) { return sv[k]; }).length + ' solved code question(s)</li><li>' + nd + ' saved answer draft(s)</li></ul>';
+  }
+  function backupHtml() {
+    return '<section class="panel backup no-annot"><h3>Your data</h3><p class="small muted">Everything you do here (Revision list, highlights, notes, drawings, solved questions, drafts) is saved only in this browser. ' +
+      'Export it to a file to keep a backup or to move it to your phone or another computer, then Import it there.</p>' +
+      '<div class="row"><button type="button" class="btn small" data-backup="export">⤓ Export my data</button><button type="button" class="btn ghost small" data-backup="import">⤒ Import from file</button></div></section>';
+  }
+  function exportData() {
+    var data = {}; bkKeys().forEach(function (k) { data[k] = localStorage.getItem(k); });
+    var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var name = 'server-side-study-backup-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+    var blob = new Blob([JSON.stringify({ app: BK_APP, version: 1, exported: d.toISOString(), data: data }, null, 1)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  /* Merge: keep what is on this device and add what is in the file. */
+  function bkMerge(key, inc) {
+    var cur = localStorage.getItem(key);
+    if (cur == null || cur === '""') return inc;
+    try {
+      var a = JSON.parse(cur), b = JSON.parse(inc);
+      if (key === 'ssp-revision-v1') {
+        a.items = a.items || [];
+        (b.items || []).forEach(function (i) {
+          var dup = a.items.some(function (x) { return x.id === i.id || (x.key === i.key && x.kind === i.kind && (i.kind === 'lesson' || x.text === i.text)); });
+          if (!dup) a.items.push(i);
+        });
+        return JSON.stringify(a);
+      }
+      if (key === 'ssp-marks-v1') {
+        a.pages = a.pages || {};
+        Object.keys(b.pages || {}).forEach(function (k) {
+          var pa = a.pages[k] = a.pages[k] || {}, pb = b.pages[k];
+          pa.marks = pa.marks || []; pa.ink = pa.ink || [];
+          var ids = {}; pa.marks.forEach(function (m) { ids[m.id] = 1; });
+          (pb.marks || []).forEach(function (m) { if (!ids[m.id]) pa.marks.push(m); });
+          var seen = {}; pa.ink.forEach(function (s) { seen[JSON.stringify(s)] = 1; });
+          (pb.ink || []).forEach(function (s) { if (!seen[JSON.stringify(s)]) pa.ink.push(s); });
+        });
+        return JSON.stringify(a);
+      }
+      if (key === LS + 'solved') { Object.keys(b).forEach(function (k) { if (b[k]) a[k] = b[k]; }); return JSON.stringify(a); }
+    } catch (e) {}
+    return cur; /* drafts and settings: this device wins */
+  }
+  var bkBox = document.createElement('div'); document.body.appendChild(bkBox);
+  var bkFile = document.createElement('input'); bkFile.type = 'file'; bkFile.accept = '.json,application/json'; bkFile.hidden = true; document.body.appendChild(bkFile);
+  var bkPending = null;
+  function bkDialog(html) { bkBox.innerHTML = '<div class="search-backdrop" data-bk="backdrop"><div class="note-dialog" role="dialog" aria-modal="true">' + html + '</div></div>'; }
+  function bkError(msg) { bkDialog('<h3>Could not import</h3><p>' + msg + '</p><div class="row end"><button type="button" class="btn" data-bk="cancel">OK</button></div>'); }
+  bkFile.addEventListener('change', function () {
+    var f = bkFile.files && bkFile.files[0]; bkFile.value = ''; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var o; try { o = JSON.parse(rd.result); } catch (e) { return bkError('This file is not a backup from this site (it is not valid JSON).'); }
+      if (!o || o.app !== BK_APP || !o.data || typeof o.data !== 'object') return bkError('This file is not a backup from this site.');
+      var d = {}; Object.keys(o.data).forEach(function (k) { if (k.indexOf('ssp-') === 0 && typeof o.data[k] === 'string') d[k] = o.data[k]; });
+      bkPending = d;
+      bkDialog('<h3>Import backup</h3><p class="small muted">Exported ' + esc(o.exported ? new Date(o.exported).toLocaleString() : '') + '. The file has:</p>' + bkSummary(d) +
+        '<p class="small"><b>Merge</b> keeps everything on this device and adds what is in the file. <b>Replace</b> deletes what is on this device first, then loads the file.</p>' +
+        '<div class="row note-dialog-actions"><button type="button" class="btn ghost" data-bk="cancel">Cancel</button><span class="row"><button type="button" class="btn ghost danger-text" data-bk="replace">Replace</button><button type="button" class="btn" data-bk="merge">Merge</button></span></div>');
+    };
+    rd.onerror = function () { bkError('The file could not be read.'); };
+    rd.readAsText(f);
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-backup],[data-bk]'); if (!t) return;
+    if (t.dataset.backup === 'export') { exportData(); return; }
+    if (t.dataset.backup === 'import') { bkFile.click(); return; }
+    var a = t.dataset.bk;
+    if (a === 'backdrop' && e.target !== t) return;
+    if ((a === 'merge' || a === 'replace') && bkPending) {
+      var d = bkPending, old = {};
+      bkKeys().forEach(function (k) { old[k] = localStorage.getItem(k); });
+      try {
+        if (a === 'replace') bkKeys().forEach(function (k) { localStorage.removeItem(k); });
+        Object.keys(d).forEach(function (k) { localStorage.setItem(k, a === 'merge' ? bkMerge(k, d[k]) : d[k]); });
+      } catch (err) {
+        bkKeys().forEach(function (k) { localStorage.removeItem(k); });
+        Object.keys(old).forEach(function (k) { try { localStorage.setItem(k, old[k]); } catch (x) {} });
+        bkPending = null; return bkError('Browser storage is full. Nothing was changed.');
+      }
+      location.reload(); return;
+    }
+    bkPending = null; bkBox.innerHTML = '';
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bkBox.innerHTML) { bkPending = null; bkBox.innerHTML = ''; } });
+
+  /* ---------- views ---------- */
+  function nav(cur) {
+    document.getElementById('nav').innerHTML = '<a href="#/"' + (cur === 'home' ? ' class="on"' : '') + '>Home</a>' +
+      C.map(function (ch) { return '<a href="#/' + ch.id + '"' + (cur === ch.id ? ' class="on"' : '') + '>' + ch.label + '</a>'; }).join('') +
+      '<a href="#/drill"' + (cur === 'drill' ? ' class="on"' : '') + '>Random drill</a>' +
+      '<a href="#/revision"' + (cur === 'revision' ? ' class="on"' : '') + '>Revision<span class="count" id="revCount"' + (EDIT.count() ? '' : ' hidden') + '>' + EDIT.count() + '</span></a>';
+  }
+  function home() {
+    nav('home');
+    app.innerHTML = '<section class="home"><div class="intro"><span class="eyebrow">Server Side Programming · ASP.NET Core MVC</span><h1>Learn it, then write it from memory</h1>' +
+      '<p class="lead">Chapters 2 to 5. Every lesson explains the code, gives a syntax table, then asks you to write the code yourself. Your exam is code writing only, so spend most of your time in the "Write the code" boxes.</p></div>' +
+      '<div class="chapters">' + C.map(function (ch) {
+        var p = chProgress(ch);
+        return '<a class="ch-card" href="#/' + ch.id + '"><span class="eyebrow">' + ch.label + ' · ' + ch.lessons.length + ' lessons</span><span class="ch-title">' + ch.title + '</span><span class="muted small">' + ch.blurb + '</span>' +
+          '<span class="progress"><span style="width:' + p.p + '%"></span></span><span class="small muted">' + p.d + ' of ' + p.t + ' code questions written correctly</span></a>';
+      }).join('') + '</div>' +
+      '<div class="panel"><h3>How to study with this site</h3><ol>' +
+      '<li>Read the lesson and the code once. Look at the <b>Syntax table</b> under it.</li>' +
+      '<li>Go to <b>Write the code</b>. Do not look. Type the full code in the box.</li>' +
+      '<li>Press <b>Check my code</b>. Spaces do not matter. Names, brackets, semicolons and letter case do.</li>' +
+      '<li>Press <b>Show answer</b>: lines you got wrong are red. Clear the box and write it again until you get an exact match (the lesson gets a green tick).</li>' +
+      '<li>Before the exam, use <b>Random drill</b> to get questions from any chapter in random order.</li></ol></div>' + backupHtml() + '</section>';
+  }
+  function sideLabel() { return document.body.classList.contains('side-hidden') ? '☰ Show lessons list' : '⇤ Hide lessons list'; }
+  function toggleSide() {
+    var h = !document.body.classList.contains('side-hidden');
+    document.body.classList.toggle('side-hidden', h); set('side-hidden', h);
+    var b = app.querySelector('[data-side]'); if (b) b.textContent = sideLabel();
+  }
+  document.body.classList.toggle('side-hidden', !!get('side-hidden', false));
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 's' || e.key === 'S') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && app.querySelector('[data-side]')) toggleSide();
+  });
+  function chapter(ch, lid) {
+    nav(ch.id);
+    var idx = 0; ch.lessons.forEach(function (l, i) { if (l.id === lid) idx = i; });
+    var l = ch.lessons[idx], p = chProgress(ch);
+    var prev = ch.lessons[idx - 1], next = ch.lessons[idx + 1];
+    var html = '<section class="chapter"><div class="ch-head"><span class="eyebrow">' + ch.label + '</span><h1>' + ch.title + '</h1>' +
+      '<span class="progress" data-chprog="' + ch.id + '"><span style="width:' + p.p + '%"></span></span><span class="small muted" data-chprogt>' + p.d + ' of ' + p.t + ' code questions written correctly</span></div>' +
+      '<div class="ch-grid"><aside class="sections"><ul>' + ch.lessons.map(function (x, i) {
+        var d = lessonDone(x);
+        return '<li><a class="sec' + (i === idx ? ' cur' : '') + '" href="#/' + ch.id + '/' + x.id + '"><span class="tick' + (d ? ' done' : '') + '" data-lid="' + x.id + '">' + (d ? '✓' : (i + 1)) + '</span><span class="sec-t">' + x.t + '</span><span class="sec-x">' + (x.write || []).length + '</span></a></li>';
+      }).join('') + '</ul></aside>' +
+      '<article class="lesson"><button type="button" class="side-btn no-annot" data-side title="Hide or show the lesson list (S)">' + sideLabel() + '</button><br><span class="eyebrow">Lesson ' + (idx + 1) + ' of ' + ch.lessons.length + '</span><h2>' + l.t + '</h2>' +
+      (EDIT.hasLesson(ch.id + '/' + l.id) ? '<button type="button" class="btn ghost small lesson-rev on no-annot" data-revlesson="' + l.id + '">✓ Lesson is in Revision</button>' : '<button type="button" class="btn ghost small lesson-rev no-annot" data-revlesson="' + l.id + '">+ Add lesson to Revision</button>') +
+      '<div class="src">' + (l.src || '') + '</div>' +
+      '<div class="body">' + bodyHtml(l.body) + '</div>';
+    if (l.syntax && l.syntax.length) {
+      html += '<h3 class="part-title">Syntax table <span class="badge">memorize</span></h3><div class="tbl syn"><table><thead><tr><th>Syntax</th><th>What it does / what you must do</th></tr></thead><tbody>' +
+        l.syntax.map(function (r) { return '<tr><td><code>' + esc(r[0]) + '</code></td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    }
+    if (l.write && l.write.length) {
+      html += '<h3 class="part-title">Write the code <span class="badge">' + l.write.length + ' questions</span></h3>' +
+        l.write.map(function (q, i) { return wqHtml(q, l.id + '-' + i, i + 1); }).join('');
+    }
+    html += '<div class="pager">' + (prev ? '<a class="btn ghost" href="#/' + ch.id + '/' + prev.id + '">← ' + prev.t + '</a>' : '<span></span>') +
+      (next ? '<a class="btn" href="#/' + ch.id + '/' + next.id + '">' + next.t + ' →</a>' : '') + '</div></article></div></section>';
+    app.innerHTML = html;
+    curKey = ch.id + '/' + l.id;
+  }
+  function drill() {
+    nav('drill');
+    var sel = get('drill-ch', C.map(function (c) { return c.id; }));
+    var pool = [];
+    Object.keys(QMAP).forEach(function (k) { if (sel.indexOf(QMAP[k].ch.id) >= 0) pool.push(k); });
+    var onlyUnsolved = get('drill-unsolved', false);
+    if (onlyUnsolved) { var s = solved(); var f = pool.filter(function (k) { return !s[k]; }); if (f.length) pool = f; }
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    var it = QMAP[pick];
+    app.innerHTML = '<section class="drill"><span class="eyebrow">Exam practice</span><h1>Random drill</h1><p class="lead">A random "write the code" question from the chapters you choose.</p>' +
+      '<div class="chips">' + C.map(function (c) { return '<button class="btn ghost small' + (sel.indexOf(c.id) >= 0 ? ' on' : '') + '" data-ch="' + c.id + '" type="button">' + c.label + '</button>'; }).join('') +
+      '<button class="btn ghost small' + (onlyUnsolved ? ' on' : '') + '" data-uns type="button">Only questions I have not solved</button></div>' +
+      (it ? '<p class="small muted">From ' + it.ch.label + ' · <a href="#/' + it.ch.id + '/' + it.l.id + '">' + it.l.t + '</a></p>' + wqHtml(it.q, pick, 0, 'Drill') +
+        '<div class="row"><button class="btn" type="button" data-next>Next random question →</button></div>' : '<p>Select at least one chapter.</p>') + '</section>';
+    app.querySelectorAll('[data-ch]').forEach(function (b) {
+      b.onclick = function () { var i = sel.indexOf(b.dataset.ch); if (i >= 0) sel.splice(i, 1); else sel.push(b.dataset.ch); set('drill-ch', sel); drill(); };
+    });
+    var u = app.querySelector('[data-uns]'); if (u) u.onclick = function () { set('drill-unsolved', !onlyUnsolved); drill(); };
+    var n = app.querySelector('[data-next]'); if (n) n.onclick = drill;
+  }
+
+  var curKey = 'home';
+  function route() {
+    var h = location.hash.replace(/^#\/?/, '').split('/');
+    curKey = h[0] || 'home';
+    if (h[0] === 'drill') drill();
+    else if (h[0] === 'revision') { nav('revision'); EDIT.renderRevision(app); }
+    else {
+      var ch = C.filter(function (c) { return c.id === h[0]; })[0];
+      if (ch) chapter(ch, h[1]); else home();
+    }
+    window.scrollTo(0, 0);
+    EDIT.pageChanged(curKey);
+  }
+  document.getElementById('editBtn').onclick = function () { EDIT.toggle(); };
+  window.SSP = { codeHtml: codeHtml, backupHtml: backupHtml };
+  document.getElementById('themeBtn').onclick = function () {
+    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('ssp-theme', t); } catch (e) {}
+  };
+  indexQs();
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
